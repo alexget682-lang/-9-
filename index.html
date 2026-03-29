@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የየካ ወረዳ 9 ፅዳት - Full Version</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root { --bg: #2d0a3d; --card: #4a148c; --pink: #ff1a8c; --purple: #bc6ff1; --white: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg); color: var(--white); margin: 0; padding: 0; text-align: center; }
+        
+        .header { padding: 20px; background: linear-gradient(var(--pink), var(--bg)); border-radius: 0 0 30px 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .logo-box { width: 60px; height: 60px; background: white; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; color: var(--bg); font-weight: bold; border: 3px solid var(--purple); }
+        
+        .container { width: 92%; max-width: 400px; margin: 15px auto; }
+        .btn { width: 100%; padding: 16px; margin-bottom: 10px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s; }
+        .btn-pink { background: var(--pink); }
+        .btn-purple { background: var(--purple); }
+        .btn-outline { background: transparent; border: 2px solid var(--pink); color: var(--pink); }
+
+        .section { display: none; background: var(--card); padding: 20px; border-radius: 20px; text-align: left; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: none; box-sizing: border-box; }
+        #map { height: 180px; width: 100%; border-radius: 15px; margin: 10px 0; border: 2px solid var(--pink); }
+        
+        .feature-item { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin-bottom: 5px; cursor: pointer; }
+        .creator-card { background: #1a0524; padding: 20px; border-radius: 15px; border-left: 5px solid var(--pink); text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-box">የካ</div>
+        <h2 style="margin:0;">የየካ ወረዳ 9 ፅዳት</h2>
+        <small>ስማርት ሪፖርት ማድረጊያ 6.2</small>
+    </div>
+
+    <div class="container" id="main-menu">
+        <button class="btn btn-pink" onclick="openPage('activity')"><i class="fas fa-trash-alt"></i> የንቅናቄ ሪፖርት</button>
+        <button class="btn btn-purple" onclick="openPage('awareness')"><i class="fas fa-bullhorn"></i> የግንዛቤ ሪፖርት</button>
+        <button class="btn btn-outline" onclick="openPage('admin')"><i class="fas fa-chart-bar"></i> የአስተዳደር ገፅ (Admin)</button>
+        <button class="btn btn-outline" onclick="openPage('creator')"><i class="fas fa-user-shield"></i> ክሬተር (Creator)</button>
+        <button class="btn btn-outline" onclick="window.location.href='https://t.me/your_telegram'"><i class="fab fa-telegram"></i> ቴሌግራም</button>
+    </div>
+
+    <div id="activity" class="section container">
+        <h3>የንቅናቄ ሪፖርት</h3>
+        <p id="gps-text" style="color:yellow; font-size:12px;">📍 መገኛ ቦታ በመፈለግ ላይ...</p>
+        <div id="map"></div>
+        <input type="number" id="act-p" placeholder="የተሳታፊ ብዛት">
+        <input type="text" id="act-b" placeholder="ብሎክ/ቀጠና">
+        <div class="feature-item" onclick="takePhoto()"><i class="fas fa-camera"></i> ፎቶ አንሳ/ከጋላሪ</div>
+        <button class="btn btn-pink" onclick="saveReport('Activity')">ሪፖርት ላክ</button>
+        <button class="btn btn-outline" onclick="goBack()">ተመለስ</button>
+    </div>
+
+    <div id="awareness" class="section container">
+        <h3>የግንዛቤ ሪፖርት</h3>
+        <input type="text" id="aw-name" placeholder="የባለቤቱ ስም">
+        <div class="feature-item" onclick="alert('QR ስካነር በመከፈት ላይ...')"><i class="fas fa-qrcode"></i> QR ኮድ ስካን</div>
+        <div style="margin: 10px 0;">
+            <label><input type="checkbox" id="check-in"> የግቢ ውስጥ ፅዳት መኖሩ</label><br>
+            <label><input type="checkbox" id="check-out"> የግቢ ውጭ ፅዳት መኖሩ</label><br>
+            <label><input type="checkbox" id="check-comp"> ኮምፖስት ማዘጋጀት</label>
+        </div>
+        <button class="btn btn-purple" onclick="saveReport('Awareness')">ሪፖርት ላክ</button>
+        <button class="btn btn-outline" onclick="goBack()">ተመለስ</button>
+    </div>
+
+    <div id="admin" class="section container">
+        <h3>የአፈፃፀም ዳሽቦርድ</h3>
+        <canvas id="myChart" style="background:white; border-radius:10px; padding:10px; margin-bottom:15px;"></canvas>
+        <button class="btn btn-pink" onclick="downloadData()"><i class="fas fa-download"></i> Excel ሪፖርት አውርድ</button>
+        <button class="btn btn-outline" onclick="goBack()">ተመለስ</button>
+    </div>
+
+    <div id="creator" class="section container">
+        <div class="creator-card">
+            <h4>ስለ መተግበሪያው ፈጣሪ</h4>
+            <p><strong>ስም:</strong> አሌክስ (Alex)</p>
+            <p><strong>ተቋም:</strong> የየካ ክ/ከተማ ወረዳ 9 ፅዳት አስተዳደር</p>
+            <p>ይህ አፕሊኬሽን የተሰራው የፅዳት ስራን ለማዘመን እና ሪፖርቶችን በቴክኖሎጂ ለመደገፍ ነው።</p>
+        </div>
+        <button class="btn btn-outline" style="margin-top:15px;" onclick="goBack()">ተመለስ</button>
+    </div>
+
+    <script>
+        let map, marker;
+        let userPos = [9.03, 38.74];
+
+        // ድምፅ
+        function playBeep() {
+            let ctx = new (window.AudioContext || window.webkitAudioContext)();
+            let osc = ctx.createOscillator();
+            osc.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.1);
+        }
+
+        function openPage(id) {
+            playBeep();
+            document.getElementById('main-menu').style.display = 'none';
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+            if(id === 'activity') loadMap();
+            if(id === 'admin') loadChart();
+        }
+
+        function goBack() {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('main-menu').style.display = 'block';
+        }
+
+        function loadMap() {
+            if (!map) {
+                map = L.map('map').setView(userPos, 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+                marker = L.marker(userPos).addTo(map);
+            }
+            navigator.geolocation.getCurrentPosition(p => {
+                userPos = [p.coords.latitude, p.coords.longitude];
+                map.setView(userPos, 17);
+                marker.setLatLng(userPos);
+                document.getElementById('gps-text').innerText = "✅ ቦታዎ ተለይቷል!";
+            });
+        }
+
+        function saveReport(type) {
+            let reports = JSON.parse(localStorage.getItem('werda9_final') || '[]');
+            let info = {
+                ሰዓት: new Date().toLocaleString(),
+                ዓይነት: type,
+                ሎኬሽን: userPos[0] + "," + userPos[1],
+                መረጃ: type === 'Activity' ? document.getElementById('act-b').value : document.getElementById('aw-name').value
+            };
+            reports.push(info);
+            localStorage.setItem('werda9_final', JSON.stringify(reports));
+            
+            // Notification
+            if(window.Notification) Notification.requestPermission().then(p => { if(p==='granted') new Notification("ሪፖርት ተልኳል!"); });
+            
+            alert("ሪፖርቱ በስኬት ተመዝግቧል!");
+            goBack();
+        }
+
+        function downloadData() {
+            let data = JSON.parse(localStorage.getItem('werda9_final') || '[]');
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Reports");
+            XLSX.writeFile(wb, "Yeka_Werda9_Official_Report.xlsx");
+        }
+
+        function loadChart() {
+            let data = JSON.parse(localStorage.getItem('werda9_final') || '[]');
+            let a = data.filter(r => r.ዓይነት === 'Activity').length;
+            let b = data.filter(r => r.ዓይነት === 'Awareness').length;
+            new Chart(document.getElementById('myChart'), {
+                type: 'bar',
+                data: { labels: ['ንቅናቄ', 'ግንዛቤ'], datasets: [{ label: 'ብዛት', data: [a, b], backgroundColor: ['#ff1a8c', '#bc6ff1'] }] }
+            });
+        }
+
+        function takePhoto() {
+            let input = document.createElement('input');
+            input.type = 'file'; input.accept = 'image/*'; input.capture = 'environment';
+            input.click();
+        }
+    </script>
+</body>
+</html>
